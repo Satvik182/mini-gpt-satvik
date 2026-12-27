@@ -1,0 +1,2 @@
+Train Loss: 2.6871795654296875
+Validation Loss: 2.710541009902954
