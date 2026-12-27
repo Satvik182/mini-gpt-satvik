@@ -1,0 +1,22 @@
+
+MINI GPT - MODEL EVALUATION REPORT
+
+Model: Character-Level GPT
+Dataset: Tiny Shakespeare
+Framework: PyTorch
+Device: CPU
+
+Training Loss: 1.9349
+Validation Loss: 2.0237
+Loss Difference: 0.0888
+
+Observations:
+1. Model has learned character-level patterns.
+2. Validation loss is slightly higher than training loss.
+3. No large train-validation loss gap is observed.
+4. Generated text resembles Shakespeare-style dialogue.
+5. Text is not consistently grammatically correct.
+
+Conclusion:
+The model successfully demonstrates character-level
+text generation using a Transformer architecture.
