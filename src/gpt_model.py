@@ -112,10 +112,14 @@ class GPTLanguageModel(nn.Module):
 
             B, T, C = logits.shape
 
+            # Flatten only for loss calculation
             logits_flat = logits.view(B * T, C)
             targets_flat = targets.view(B * T)
 
-            loss = F.cross_entropy(logits_flat, targets_flat)
+            loss = F.cross_entropy(
+                logits_flat,
+                targets_flat
+            )
 
         return logits, loss
 
@@ -124,7 +128,17 @@ class GPTLanguageModel(nn.Module):
     # -----------------------------
 
     @torch.no_grad()
-    def generate(self, idx, max_new_tokens):
+    def generate(
+        self,
+        idx,
+        max_new_tokens,
+        temperature=1.0
+    ):
+
+        if temperature <= 0:
+            raise ValueError(
+                "Temperature must be greater than 0"
+            )
 
         for _ in range(max_new_tokens):
 
@@ -137,8 +151,14 @@ class GPTLanguageModel(nn.Module):
             # Last character predictions
             logits = logits[:, -1, :]
 
+            # Adjust randomness using temperature
+            logits = logits / temperature
+
             # Convert logits into probabilities
-            probabilities = F.softmax(logits, dim=-1)
+            probabilities = F.softmax(
+                logits,
+                dim=-1
+            )
 
             # Sample next character
             idx_next = torch.multinomial(
@@ -147,7 +167,10 @@ class GPTLanguageModel(nn.Module):
             )
 
             # Add new character
-            idx = torch.cat((idx, idx_next), dim=1)
+            idx = torch.cat(
+                (idx, idx_next),
+                dim=1
+            )
 
         return idx
 
@@ -190,11 +213,15 @@ if __name__ == "__main__":
     print("Loss:", loss.item())
 
     # Test generation
-    context = torch.zeros((1, 1), dtype=torch.long)
+    context = torch.zeros(
+        (1, 1),
+        dtype=torch.long
+    )
 
     generated = model.generate(
         context,
-        max_new_tokens=100
+        max_new_tokens=100,
+        temperature=0.8
     )
 
     generated_text = "".join(
